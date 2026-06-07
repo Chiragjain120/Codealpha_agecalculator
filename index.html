@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chrono-Dashboard | Advanced Age & Lifespan Analytics</title>
+    <meta name="description"
+        content="Discover your exact cosmic age down to the millisecond. Chronos offers real-time lifespan telemetry, life progress milestone tracking, and detailed astral blueprints.">
+    <meta name="keywords"
+        content="age calculator, cosmic age, lifespan tracker, real-time age, zodiac calculator, birthstone, codealpha">
+    <meta name="author" content="CodeAlpha Intern">
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Chronos | Advanced Age & Lifespan Analytics">
+    <meta property="og:description"
+        content="Discover your exact cosmic age down to the millisecond. Chronos offers real-time lifespan telemetry, life progress milestone tracking, and detailed astral blueprints.">
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:title" content="Chronos | Advanced Age & Lifespan Analytics">
+    <meta property="twitter:description"
+        content="Discover your exact cosmic age down to the millisecond. Chronos offers real-time lifespan telemetry, life progress milestone tracking, and detailed astral blueprints.">
+    <!-- Google Fonts: Space Grotesk for stats/numbers, Inter for text -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- Background starfield canvas -->
+    <canvas id="starfield"></canvas>
+
+    <div class="app-wrapper">
+        <header class="app-header animate-fade-in">
+            <div class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" class="logo-icon">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <h1>CHRONOS</h1>
+            </div>
+            <p class="tagline">Explore your cosmic place in time</p>
+            <div class="theme-switcher">
+                <button type="button" class="theme-btn active" data-theme="supernova" aria-label="Supernova Theme">
+                    <span class="tooltip">Supernova</span>
+                </button>
+                <button type="button" class="theme-btn" data-theme="nebula" aria-label="Nebula Theme">
+                    <span class="tooltip">Nebula</span>
+                </button>
+                <button type="button" class="theme-btn" data-theme="aurora" aria-label="Aurora Theme">
+                    <span class="tooltip">Aurora</span>
+                </button>
+                <button type="button" class="theme-btn" data-theme="deepspace" aria-label="Deep Space Theme">
+                    <span class="tooltip">Deep Space</span>
+                </button>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- Setup Section (Input Form) -->
+            <section id="setup-panel" class="card main-card animate-slide-up">
+                <div class="card-header">
+                    <h2>Select Your Origin</h2>
+                    <p>Enter your birth date and time to initialize the temporal calculations.</p>
+                </div>
+
+                <form id="dob-form" onsubmit="event.preventDefault(); initChronology();">
+                    <div class="inputs-grid">
+                        <div class="input-group">
+                            <label for="dob-year">Year</label>
+                            <select id="dob-year" required>
+                                <option value="" disabled selected>Year</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="dob-month">Month</label>
+                            <select id="dob-month" required>
+                                <option value="" disabled selected>Month</option>
+                                <option value="0">January</option>
+                                <option value="1">February</option>
+                                <option value="2">March</option>
+                                <option value="3">April</option>
+                                <option value="4">May</option>
+                                <option value="5">June</option>
+                                <option value="6">July</option>
+                                <option value="7">August</option>
+                                <option value="8">September</option>
+                                <option value="9">October</option>
+                                <option value="10">November</option>
+                                <option value="11">December</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="dob-day">Day</label>
+                            <select id="dob-day" required>
+                                <option value="" disabled selected>Day</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="dob-time">Time (Optional)</label>
+                            <input type="time" id="dob-time" value="00:00">
+                        </div>
+                    </div>
+
+                    <button type="submit" id="btn-calculate" class="btn-primary">
+                        <span>Initialize Chronology</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </button>
+                </form>
+            </section>
+
+            <!-- Dashboard Section (Hidden initially) -->
+            <section id="dashboard-panel" class="hidden"
+                style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+
+                <!-- Navigation Tabs -->
+                <div class="tabs-container animate-slide-up stagger-1">
+                    <button type="button" class="tab-btn active" id="tab-btn-temporal" onclick="switchTab('temporal')">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                        <span>Temporal Metrics</span>
+                    </button>
+                    <button type="button" class="tab-btn" id="tab-btn-cosmic" onclick="switchTab('cosmic')">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon
+                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+                            </polygon>
+                        </svg>
+                        <span>Cosmic Insights</span>
+                    </button>
+                </div>
+
+                <!-- Tab 1: Temporal Metrics -->
+                <div id="tab-temporal" class="tab-content active">
+                    <!-- Hero Panel: Real-Time Age Tracker -->
+                    <div class="card hero-card full-width animate-slide-up stagger-1">
+                        <div class="live-indicator">
+                            <span class="pulse-dot"></span>
+                            <span class="live-text">REAL-TIME TELEMETRY</span>
+                        </div>
+                        <div class="live-counter-wrapper">
+                            <h3>Your Exact Cosmic Age</h3>
+                            <div id="live-counter" class="counter-display">
+                                <div class="counter-segment">
+                                    <span class="count-val" id="val-years">00</span>
+                                    <span class="count-lbl">Years</span>
+                                </div>
+                                <div class="counter-colon">:</div>
+                                <div class="counter-segment">
+                                    <span class="count-val" id="val-months">00</span>
+                                    <span class="count-lbl">Months</span>
+                                </div>
+                                <div class="counter-colon">:</div>
+                                <div class="counter-segment">
+                                    <span class="count-val" id="val-days">00</span>
+                                    <span class="count-lbl">Days</span>
+                                </div>
+                                <div class="counter-colon">:</div>
+                                <div class="counter-segment">
+                                    <span class="count-val" id="val-hours">00</span>
+                                    <span class="count-lbl">Hours</span>
+                                </div>
+                                <div class="counter-colon">:</div>
+                                <div class="counter-segment">
+                                    <span class="count-val" id="val-minutes">00</span>
+                                    <span class="count-lbl">Mins</span>
+                                </div>
+                                <div class="counter-colon">:</div>
+                                <div class="counter-segment">
+                                    <span class="count-val" id="val-seconds">00</span>
+                                    <span class="count-lbl">Secs</span>
+                                </div>
+                                <div class="counter-colon milliseconds-colon">:</div>
+                                <div class="counter-segment milliseconds-segment">
+                                    <span class="count-val ms-val" id="val-ms">000</span>
+                                    <span class="count-lbl">Ms</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 1: Time Breakdown -->
+                    <div class="card stat-card animate-slide-up stagger-2">
+                        <div class="card-title-bar">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" class="card-icon cyan-icon">
+                                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                            </svg>
+                            <h4>Lifetime Accumulation</h4>
+                        </div>
+                        <div class="stat-list">
+                            <div class="stat-item">
+                                <span class="stat-label">Total Months</span>
+                                <span class="stat-value" id="stat-months">-</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Total Weeks</span>
+                                <span class="stat-value" id="stat-weeks">-</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Total Days</span>
+                                <span class="stat-value" id="stat-days">-</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Total Hours</span>
+                                <span class="stat-value" id="stat-hours">-</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Total Minutes</span>
+                                <span class="stat-value" id="stat-minutes">-</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Total Seconds</span>
+                                <span class="stat-value" id="stat-seconds">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Next Birthday Countdown -->
+                    <div class="card birthday-card animate-slide-up stagger-3">
+                        <div class="card-title-bar">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" class="card-icon pink-icon">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                            <h4>Birthday Countdown</h4>
+                        </div>
+                        <div class="countdown-radial-wrapper">
+                            <div class="radial-progress-container">
+                                <svg class="progress-ring" width="120" height="120">
+                                    <circle class="progress-ring-bg" stroke="rgba(236, 72, 153, 0.1)" stroke-width="8"
+                                        fill="transparent" r="50" cx="60" cy="60" />
+                                    <circle class="progress-ring-bar" id="birthday-progress-bar" stroke="#ec4899"
+                                        stroke-width="8" stroke-linecap="round" fill="transparent" r="50" cx="60"
+                                        cy="60" />
+                                </svg>
+                                <div class="radial-center-text">
+                                    <span id="days-remaining-num" class="radial-val">-</span>
+                                    <span class="radial-label">Days Left</span>
+                                </div>
+                            </div>
+                            <div class="countdown-digital" id="birthday-countdown-text">
+                                --h --m --s
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 4: Life Progress Journey -->
+                    <div class="card progress-card full-width animate-slide-up stagger-4">
+                        <div class="card-title-bar">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" class="card-icon green-icon">
+                                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                            </svg>
+                            <h4>Life Odyssey Progress</h4>
+                        </div>
+                        <div class="life-timeline-container">
+                            <div class="progress-details-header">
+                                <span class="milestone-current" id="current-milestone-title">Stage: -</span>
+                                <span class="percentage-lived" id="life-percentage-value">0% Lived</span>
+                            </div>
+
+                            <div class="life-bar-wrapper">
+                                <div class="life-bar-fill" id="life-progress-bar-fill">
+                                    <div class="glow-indicator"></div>
+                                </div>
+                            </div>
+
+                            <div class="life-milestones">
+                                <div class="milestone" data-range="0-20">
+                                    <span class="milestone-dot"></span>
+                                    <span class="milestone-name">Growth</span>
+                                    <span class="milestone-age">0 - 20</span>
+                                </div>
+                                <div class="milestone" data-range="21-40">
+                                    <span class="milestone-dot"></span>
+                                    <span class="milestone-name">Ambition</span>
+                                    <span class="milestone-age">21 - 40</span>
+                                </div>
+                                <div class="milestone" data-range="41-60">
+                                    <span class="milestone-dot"></span>
+                                    <span class="milestone-name">Mastery</span>
+                                    <span class="milestone-age">41 - 60</span>
+                                </div>
+                                <div class="milestone" data-range="61-80">
+                                    <span class="milestone-dot"></span>
+                                    <span class="milestone-name">Wisdom</span>
+                                    <span class="milestone-age">61 - 80</span>
+                                </div>
+                                <div class="milestone" data-range="81+">
+                                    <span class="milestone-dot"></span>
+                                    <span class="milestone-name">Legacy</span>
+                                    <span class="milestone-age">81+</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Cosmic Insights -->
+                <div id="tab-cosmic" class="tab-content animate-slide-up">
+                    <!-- Card 2: Zodiac & Astral Identity -->
+                    <div class="card astral-card animate-slide-up stagger-1">
+                        <div class="card-title-bar">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" class="card-icon violet-icon">
+                                <polygon
+                                    points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+                                </polygon>
+                            </svg>
+                            <h4>Astral Blueprint</h4>
+                        </div>
+                        <div class="astral-grid">
+                            <div class="astral-info">
+                                <div class="astral-row">
+                                    <span class="astral-label">Day Born</span>
+                                    <span class="astral-val" id="astral-weekday">-</span>
+                                </div>
+                                <div class="astral-row">
+                                    <span class="astral-label">Zodiac Sign</span>
+                                    <span class="astral-val" id="astral-zodiac">-</span>
+                                </div>
+                                <div class="astral-row">
+                                    <span class="astral-label">Lunar Animal</span>
+                                    <span class="astral-val" id="astral-chinese">-</span>
+                                </div>
+                                <div class="astral-row">
+                                    <span class="astral-label">Birthstone</span>
+                                    <span class="astral-val" id="astral-stone">-</span>
+                                </div>
+                                <div class="astral-row">
+                                    <span class="astral-label">Birth Flower</span>
+                                    <span class="astral-val" id="astral-flower">-</span>
+                                </div>
+                            </div>
+                            <div class="zodiac-symbol-wrapper" id="zodiac-graphic-container">
+                                <svg class="zodiac-constellation" viewBox="0 0 100 100" width="80" height="80">
+                                    <circle cx="50" cy="50" r="45" fill="none" stroke="rgba(139, 92, 246, 0.15)"
+                                        stroke-width="1" stroke-dasharray="2,2" />
+                                    <path d="M50 15 L50 85 M15 50 L85 50" stroke="rgba(139, 92, 246, 0.1)"
+                                        stroke-width="1" />
+                                    <text x="50" y="50" dominant-baseline="middle" text-anchor="middle" font-size="28"
+                                        fill="#a78bfa" id="zodiac-emoji">✨</text>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 5: Daily Horoscope Insight -->
+                    <div class="card horoscope-card animate-slide-up stagger-2">
+                        <div class="card-title-bar">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" class="card-icon pink-icon">
+                                <path
+                                    d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z">
+                                </path>
+                            </svg>
+                            <h4>Daily Celestial Resonance</h4>
+                        </div>
+                        <div class="horoscope-meters">
+                            <div class="meter-group meter-love">
+                                <div class="meter-header">
+                                    <span>Love Alignment</span>
+                                    <span id="meter-love-value">0%</span>
+                                </div>
+                                <div class="meter-bar">
+                                    <div class="meter-fill" id="meter-love-fill"></div>
+                                </div>
+                            </div>
+                            <div class="meter-group meter-career">
+                                <div class="meter-header">
+                                    <span>Intellect & Career</span>
+                                    <span id="meter-career-value">0%</span>
+                                </div>
+                                <div class="meter-bar">
+                                    <div class="meter-fill" id="meter-career-fill"></div>
+                                </div>
+                            </div>
+                            <div class="meter-group meter-energy">
+                                <div class="meter-header">
+                                    <span>Physical Energy</span>
+                                    <span id="meter-energy-value">0%</span>
+                                </div>
+                                <div class="meter-bar">
+                                    <div class="meter-fill" id="meter-energy-fill"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="horoscope-text-box" id="horoscope-reading-text">
+                            Aligning your cosmic variables...
+                        </div>
+                    </div>
+
+                    <!-- Card 6: Life Milestone Wisdom -->
+                    <div class="card wisdom-card full-width animate-slide-up stagger-3">
+                        <div class="card-title-bar">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" class="card-icon green-icon">
+                                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                            </svg>
+                            <h4>Milestone Odyssey Insight</h4>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 1rem;">
+                            <div style="display: flex; align-items: center; justify-content: space-between;">
+                                <span class="milestone-current" id="wisdom-stage-title"
+                                    style="font-size: 1.1rem; font-weight: 700;">Stage: -</span>
+                                <div id="astral-element-badge"></div>
+                            </div>
+                            <div class="milestone-advice-box" id="milestone-wisdom-advice">
+                                Exploring your temporal path...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Action Controls -->
+                <div class="controls-wrapper full-width animate-slide-up stagger-5" style="margin-top: 2rem;">
+                    <button id="btn-recalculate" class="btn-secondary" onclick="resetDashboard()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+                        </svg>
+                        <span>Change Birth Details</span>
+                    </button>
+
+                    <button id="btn-share" class="btn-secondary" onclick="shareChronology()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="18" cy="5" r="3"></circle>
+                            <circle cx="6" cy="12" r="3"></circle>
+                            <circle cx="18" cy="19" r="3"></circle>
+                            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                        </svg>
+                        <span>Share Results</span>
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <footer class="app-footer">
+            <p>Have A Great Future</p>
+        </footer>
+    </div>
+
+    <!-- Notification Toast system -->
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
